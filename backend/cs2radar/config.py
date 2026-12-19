@@ -2,11 +2,12 @@
 from __future__ import annotations
 
 import os
+import sys
 from dataclasses import dataclass
 from pathlib import Path
 
 BACKEND_DIR = Path(__file__).resolve().parent.parent
-PROJECT_DIR = BACKEND_DIR.parent
+PROJECT_DIR = Path(sys._MEIPASS) if getattr(sys, "frozen", False) else BACKEND_DIR.parent
 DATA_DIR = Path(os.environ.get("CS2RADAR_DATA_DIR", str(PROJECT_DIR / "data")))
 WEB_DIST = PROJECT_DIR / "web" / "dist"
 BACKUP_DIR = PROJECT_DIR / "backups"
@@ -15,7 +16,7 @@ TEMPLATES_DIR = PROJECT_DIR / "templates"
 DEFAULT_HOST = "127.0.0.1"
 DEFAULT_PORT = 8765
 APP_NAME = "CS2Radar"
-VERSION = "1.0.0"
+VERSION = "1.1.0"
 AI_MODEL_DEFAULT = "deepseek-v4.1-flash-1214"
 AI_BASE_URL_DEFAULT = "https://dashscope.aliyuncs.com/compatible-mode/v1"
 
@@ -53,6 +54,9 @@ class Settings:
 
 def steamdt_key() -> str | None:
     """Runtime-only read of the SteamDT key from the OS user environment."""
+    if getattr(sys, "frozen", False):
+        from desktop_keys import keys
+        return keys.get("steamdt")
     v = os.environ.get(ENV_STEAMDT_KEY, "").strip()
     return v or None
 

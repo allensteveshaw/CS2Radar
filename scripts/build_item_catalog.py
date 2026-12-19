@@ -20,11 +20,11 @@ def icon_url(key):
     return BASE + key + "/360fx270f"
 
 
-def main():
+def main(argv=None):
     parser = argparse.ArgumentParser()
     parser.add_argument("inventory", type=Path, nargs="?")
     parser.add_argument("--extra", type=Path, help="JSON map of additional market names to phase or empty string")
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
     folder = DATA / "catalog"
     images = DATA / "item-images"
     folder.mkdir(exist_ok=True, parents=True)

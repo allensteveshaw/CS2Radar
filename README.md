@@ -8,9 +8,11 @@
 
 **CS2Radar** 是运行在自己电脑上的 CS2 饰品看板。你可以同时查看多平台在售价和有效求购价，分清资产变化中有多少来自价格波动，有多少来自饰品转入转出。无需绑定账号或配置密钥即可体验演示版。
 
-![总览展示模拟仓库估值、快速变现和组合相对大盘的变化](docs/images/overview.png)
+**[下载 Windows 64 位版](https://github.com/allensteveshaw/CS2Radar/releases/latest/download/CS2Radar-Windows-x64.exe)** · [版本说明与 SHA-256 校验](https://github.com/allensteveshaw/CS2Radar/releases/latest)
 
-> 本页截图全部来自独立演示库。价格、盈亏和信号均为模拟数据。界面使用简体中文，金额以人民币显示。
+![正式版库存图鉴，显示部分饰品的多平台价格和交易状态](docs/images/holdings.png)
+
+> 截图来自正式运行环境，仅展示部分饰品和截取时的市场行情。价格会随时间变化。界面为简体中文，金额以人民币显示。
 
 ## 从仓库到单品
 
@@ -21,11 +23,16 @@
 | 某款皮肤最近贵不贵？ | **查饰品** 用中英文名和磨损搜索，查看跨平台价差、历史分位、均线与七日涨跌。 |
 | 哪些变化值得留意？ | **自选与信号** 跟踪目标价和趋势，查看触发条件、反向证据和风险。可手动请求 DeepSeek 解读。 |
 
-![大盘与可拖动的日 K 线](docs/images/market.png)
+![正式版市场大盘，显示九十日 K 线和区间涨跌](docs/images/market.png)
 
-![单品研究，展示求购价、均线和历史分位](docs/images/research.png)
+## Windows 一键运行
 
-## 快速体验
+下载上方的独立 EXE，双击后会打开本机浏览器。无需安装 Python、Node.js 或 Git。保持启动窗口运行，点击「停止并退出」可关闭服务。首次启动是空仓库，点击网页右上角的「演示模式」即可体验。
+
+- 在启动窗口下载公共饰品图鉴并重启，可使用中文搜索和图片。实时行情需要自己的 SteamDT API Key，AI 解读可选。支持在启动窗口保存凭证。
+- 数据和备份保存在 `%LOCALAPPDATA%\CS2RadarDesktop`，与源码版分开。请勿上传该目录。程序未进行代码签名，下载后可核对发布页的校验值。
+
+## 从源码运行
 
 准备 Windows、Git、带 `py` 启动器的 Python 3.12 和 Node.js 22（含 npm）。首次安装需要联网下载依赖。
 

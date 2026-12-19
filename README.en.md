@@ -8,9 +8,11 @@
 
 **CS2Radar** is a local dashboard for Counter-Strike 2 items. Compare asking prices with actual bids, separate inventory transfers from price movements, and check how a skin has traded over time. The demo runs without a Steam account or API keys.
 
-![Demo portfolio value and returns compared with the market](docs/images/overview.png)
+**[Download for Windows x64](https://github.com/allensteveshaw/CS2Radar/releases/latest/download/CS2Radar-Windows-x64.exe)** · [Release notes and SHA-256](https://github.com/allensteveshaw/CS2Radar/releases/latest)
 
-> Screenshots use a separate database with simulated prices and holdings. The interface is in Simplified Chinese. Prices are displayed in CNY.
+![Live inventory gallery with selected items, quotes and trade status](docs/images/holdings.png)
+
+> Screenshots show selected items and actual market quotes at capture time. Prices change. The interface is in Simplified Chinese and prices are in CNY.
 
 ## Explore the dashboard
 
@@ -21,11 +23,16 @@
 | Is a skin expensive relative to its history? | **Research · 查饰品** combines Chinese and English search, cross-market spreads, percentiles, moving averages and seven-day returns. |
 | What needs a second look? | **Watchlist and signals · 自选与信号** shows price targets, trend changes, counterevidence and conditions that would invalidate a signal. Request an optional DeepSeek review. |
 
-![Interactive market chart using simulated daily candles](docs/images/market.png)
+![Production market dashboard with a 90-day candlestick chart](docs/images/market.png)
 
-![Research view with bid spread and historical percentile](docs/images/research.png)
+## Windows one-click app
 
-## Try the demo on Windows
+Download the standalone EXE above and double-click it. The dashboard opens in your default browser. No Git, Python or Node.js installation is required. Keep the launcher open and choose **停止并退出** to stop. The initial inventory is empty. Use **演示模式** to try the demo.
+
+- Download the public catalog from the launcher and restart for bilingual search and item images. Enter your own SteamDT key for quotes and optionally a separate AI key in the launcher.
+- The app keeps its own data and backups under `%LOCALAPPDATA%\CS2RadarDesktop`, separate from source installations. Keep that folder private. The binary is unsigned. You can verify its checksum on the release page.
+
+## Run from source
 
 Install Git, Python 3.12 with the Windows `py` launcher and Node.js 22 with npm. The initial installation downloads dependencies.
 

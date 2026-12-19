@@ -275,7 +275,7 @@ export default function SettingsPage() {
             <span className={`badge ${ai.enabled ? 'up' : ''}`}>{ai.enabled ? (ai.paused ? '已启用 · 已暂停' : '已启用') : '已禁用'}</span>
           </div>
           <div className="kv">
-            <div className="k">固定模型</div>
+            <div className="k">当前模型</div>
             <div>{ai.model}</div>
             <div className="k">本机密钥</div>
             <div>{ai.configured ? '已配置标准 API' : ai.token_plan ? 'Token Plan · OpenCode 交互复核' : '未配置标准 API'}</div>
@@ -302,7 +302,7 @@ export default function SettingsPage() {
           </div>
           {!ai.configured ? (
             <div className="muted" style={{ marginTop: 6, fontSize: 12 }}>
-              {ai.token_plan && '当前套餐仅供 OpenCode 交互使用。到「查饰品」复制复核材料，粘贴给 DeepSeek 1214。'}网页直连需另配标准 API，可运行 scripts/setup-deepseek.bat 后重启服务并手动启用。
+              {ai.token_plan && '当前套餐仅供 OpenCode 交互使用。到「查饰品」复制复核材料，粘贴给 DeepSeek 1214。'}网页直连需要标准按量 API。Windows 版请在启动窗口配置密钥，源码版请运行 scripts/setup-deepseek.bat。重启后手动启用。
             </div>
           ) : null}
           {analyze ? (
@@ -485,8 +485,8 @@ export default function SettingsPage() {
           <button className="btn sm" disabled={busy !== null} onClick={triggerBackup}>立即备份当前库</button>
         </div>
         <div className="muted" style={{ marginBottom: 8, fontSize: 12 }}>
-          使用 SQLite 在线备份 API 写入 <code>backups/</code> 目录（正式库与演示库文件名前缀不同）。恢复必须在停止服务后使用 CLI：
-          <code> ..\.venv\Scripts\python.exe -m cs2radar.cli restore backups\xxx.db --yes</code>，详见 <code>docs/BACKUP_RESTORE.md</code>。
+          备份位于数据目录旁的 <code>backups/</code> 文件夹。Windows 版可在启动窗口打开目录，恢复前请先停止服务并备份现有数据库。源码版使用 CLI
+          <code> ..\.venv\Scripts\python.exe -m cs2radar.cli restore backups\xxx.db --yes</code>。
         </div>
         {backupsApi.data?.items?.length ? (
           <div className="table-wrap">

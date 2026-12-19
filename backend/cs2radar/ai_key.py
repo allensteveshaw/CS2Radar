@@ -1,5 +1,6 @@
 """Only the current Windows user can decrypt this local PowerShell PSCredential."""
 import os
+import sys
 from pathlib import Path
 
 
@@ -44,6 +45,9 @@ def saved_credential():
 
 
 def credential():
+    if getattr(sys, "frozen", False):
+        from desktop_keys import keys
+        return keys.get("provider", "dashscope"), keys.get("ai")
     for provider, var in (("deepseek", "DEEPSEEK_API_KEY"), ("dashscope", "DASHSCOPE_API_KEY")):
         key = os.environ.get(var, "").strip()
         if key.startswith(("sk-sp-", "sk-cp-")):
