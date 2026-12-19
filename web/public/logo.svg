@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" role="img" aria-label="CS2Radar">
+  <defs>
+    <linearGradient id="signal" x1="0" y1="1" x2="1" y2="0">
+      <stop stop-color="#479bff"/><stop offset="1" stop-color="#50ffce"/>
+    </linearGradient>
+  </defs>
+  <rect x="3" y="3" width="122" height="122" rx="32" fill="#091827"/>
+  <g stroke="url(#signal)" fill="none" stroke-linecap="round">
+    <path d="M105 49A44 44 0 1 1 79 23" stroke-width="9"/>
+    <path d="M89 65a25 25 0 1 1-26-26" stroke-width="6" opacity=".56"/>
+    <path d="M64 64 99 29" stroke-width="9"/>
+  </g>
+  <circle cx="64" cy="64" r="10" fill="#52f4cf"/>
+  <circle cx="100" cy="28" r="9" fill="#ffb453"/>
+</svg>

@@ -1,0 +1,63 @@
+# deps / venv / build
+node_modules/
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+web/dist/
+web/.vite/
+*.egg-info/
+
+# runtime data (never commit)
+data/
+*.db
+*.db-wal
+*.db-shm
+*.sqlite*
+logs/
+*.log
+.env
+.env.*
+secrets/
+backups/
+
+# personal / browser / test artifacts
+*.csv.personal
+personal/
+test-results/
+playwright-report/
+artifacts/
+screenshots/
+browser-profile/
+.playwright/
+
+# python
+/backend/.coverage
+/htmlcov/
+
+# Private imports, local settings and auth material
+*.csv
+!templates/inventory-template.csv
+*.json
+!web/package.json
+!web/package-lock.json
+!web/tsconfig.json
+!backend/cs2radar/adapters/fixtures/steamdt_simulated.json
+*.xml
+*.pem
+*.key
+*.pfx
+*.xlsx
+*.zip
+*.har
+*.bak
+*.sql.gz
+*.session
+*.local
+*.local.*
+*.coverage
+.vscode/
+.idea/

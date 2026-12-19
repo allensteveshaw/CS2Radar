@@ -1,0 +1,7 @@
+# 开发/测试依赖（在运行时依赖之上）
+-r requirements.txt
+pytest==8.3.4
+pytest-asyncio==0.25.0
+iniconfig==2.3.1
+packaging==26.4
+pluggy==1.7.0

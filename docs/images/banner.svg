@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="360" viewBox="0 0 1280 360" role="img" aria-label="CS2Radar — Inventory and market research">
+ <defs>
+  <linearGradient id="base"><stop stop-color="#081321"/><stop offset="1" stop-color="#102941"/></linearGradient>
+  <linearGradient id="area" x2="0" y2="1"><stop stop-color="#46eac7" stop-opacity=".19"/><stop offset="1" stop-color="#46eac7" stop-opacity="0"/></linearGradient>
+  <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M0 40V0H40" fill="none" stroke="#68a0c6" opacity=".14"/></pattern>
+ </defs>
+ <rect width="1280" height="360" rx="22" fill="url(#base)"/>
+ <rect x="660" y="0" width="610" height="350" rx="18" fill="url(#grid)"/>
+ <g fill="none" stroke="#81c1fb" opacity=".2"><circle cx="1080" cy="120" r="65"/><circle cx="1080" cy="120" r="122"/><circle cx="1080" cy="120" r="181"/><circle cx="1080" cy="120" r="238"/></g>
+ <path d="M668 270 714 239 752 251 803 191 842 211 900 139 936 175 961 151 988 190 1034 130 1050 145 1080 120 1131 163 1160 124 1194 142 1280 42 V360 H668Z" fill="url(#area)"/>
+ <path d="M668 270 714 239 752 251 803 191 842 211 900 139 936 175 961 151 988 190 1034 130 1050 145 1080 120 1131 163 1160 124 1194 142 1280 42" fill="none" stroke="#53e4c8" stroke-width="4" stroke-linejoin="round"/>
+ <circle cx="1080" cy="120" r="21" fill="#ffb453" opacity=".18"/><circle cx="1080" cy="120" r="8" fill="#ffb453"/>
+ <g transform="translate(65 90) scale(1.1)"><defs>
+    <linearGradient id="signal" x1="0" y1="1" x2="1" y2="0">
+      <stop stop-color="#479bff"/><stop offset="1" stop-color="#50ffce"/>
+    </linearGradient>
+  </defs>
+  <rect x="3" y="3" width="122" height="122" rx="32" fill="#091827"/>
+  <g stroke="url(#signal)" fill="none" stroke-linecap="round">
+    <path d="M105 49A44 44 0 1 1 79 23" stroke-width="9"/>
+    <path d="M89 65a25 25 0 1 1-26-26" stroke-width="6" opacity=".56"/>
+    <path d="M64 64 99 29" stroke-width="9"/>
+  </g>
+  <circle cx="64" cy="64" r="10" fill="#52f4cf"/>
+  <circle cx="100" cy="28" r="9" fill="#ffb453"/>
+</g>
+ <g font-family="Inter,Segoe UI,Arial,sans-serif">
+  <text x="229" y="190" font-size="90" font-weight="700" fill="#f3f9ff" letter-spacing="-4">CS2<tspan fill="#59eccd">Radar</tspan></text>
+  <text x="79" y="266" fill="#abbed2" font-size="24" letter-spacing="1">Inventory tracking  /  Market charts  /  AI reviews</text>
+ </g>
+</svg>

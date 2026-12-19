@@ -1,0 +1,28 @@
+.research-page {min-width:0; overflow-wrap:anywhere}
+.research-page>.panel {margin-bottom:12px}
+.research-chart input[type=date]{width:145px;max-width:100%;color-scheme:dark}
+.research-chart {min-width:0}
+.market-stats {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:16px 0}
+.market-stats>div {background:var(--bg-elev-2);padding:14px 16px;color:var(--text-dim);font-size:13px;border-radius:var(--radius)}
+.market-stats strong {display:block;margin-top:6px;font-size:clamp(16px,2.1vw,24px);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.market-stats strong:not(.up,.down){color:var(--text)}
+.market-stats.compact strong {font-size:17px}
+.market-stats.compact>div{padding:8px 12px}
+.research-hit {display:flex;align-items:center;gap:14px;text-align:left;color:var(--text);min-width:0;overflow-wrap:anywhere}
+.research-hit img {width:68px;height:52px;object-fit:contain;flex:none}
+.research-hit.current {flex:1 1 360px}
+.research-hit.current img {width:100px;height:78px}
+.research-hit h2 {margin:0 0 4px;font-size:19px}
+.search-list {max-height:365px;overflow-y:auto;margin-top:12px}
+.search-list button {width:100%;background:none;border:0;border-top:1px solid var(--border-soft);padding:6px 10px;cursor:pointer}
+.search-list button:hover,.search-list button:focus-visible {background:var(--accent-soft)}
+.rank-bar {height:6px;position:relative;margin:20px 6px 10px;border-radius:5px;background:linear-gradient(to right,#369678 20%,#40536b 20% 80%,#c66554 80%)}
+.rank-bar i {position:absolute;top:-4px;width:14px;height:14px;transform:translateX(-50%);border:3px solid white;border-radius:50%;background:var(--accent)}
+.advice {line-height:1.6;overflow-wrap:anywhere}
+.next-step {border-left:3px solid var(--accent);background:var(--accent-soft);padding:10px 14px;margin:12px 0}
+@media(max-width:690px){
+  .market-stats {grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+  .market-stats>div{padding:10px}
+  .research-chart input[type=date]{width:132px;padding:6px}
+  .research-hit.current img {width:70px;height:56px}
+}

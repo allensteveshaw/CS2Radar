@@ -1,0 +1,273 @@
+{
+  "simulated": true,
+  "note": "Desensitized fixture for tests/demo only. Placeholder numbers are not live quotes.",
+  "mcp": {
+    "initialize": {
+      "jsonrpc": "2.0",
+      "id": 1,
+      "result": {
+        "protocolVersion": "2025-03-26",
+        "capabilities": {"tools": {}},
+        "serverInfo": {"name": "steamdt-simulated", "version": "0.0.0"}
+      }
+    },
+    "tools_list": {
+      "jsonrpc": "2.0",
+      "id": 2,
+      "result": {
+        "tools": [
+          {
+            "name": "get_item_prices",
+            "description": "simulated",
+            "inputSchema": {
+              "type": "object",
+              "properties": {
+                "marketHashName": {"type": "string"}
+              },
+              "required": ["marketHashName"]
+            }
+          },
+          {
+            "name": "get_item_average_price_7d",
+            "description": "simulated",
+            "inputSchema": {
+              "type": "object",
+              "properties": {
+                "marketHashName": {"type": "string"}
+              },
+              "required": ["marketHashName"]
+            }
+          },
+          {
+            "name": "get_item_kline",
+            "description": "simulated",
+            "inputSchema": {
+              "type": "object",
+              "properties": {
+                "marketHashName": {"type": "string"},
+                "type": {"type": "integer", "minimum": 1, "maximum": 3},
+                "platform": {"type": "string", "enum": ["ALL", "BUFF", "YOUPIN", "C5", "HALOSKINS", "STEAM"]}
+              },
+              "required": ["marketHashName", "type"]
+            }
+          },
+          {
+            "name": "get_broad_index",
+            "description": "simulated",
+            "inputSchema": {
+              "type": "object",
+              "properties": {}
+            }
+          },
+          {
+            "name": "get_broad_kline",
+            "description": "simulated",
+            "inputSchema": {
+              "type": "object",
+              "properties": {
+                "type": {"type": "integer", "minimum": 1, "maximum": 3},
+                "maxTime": {"type": "integer"}
+              },
+              "required": ["type"]
+            }
+          },
+          {
+            "name": "search_items",
+            "description": "simulated extra tool; adapter must not call",
+            "inputSchema": {
+              "type": "object",
+              "properties": {
+                "keyword": {"type": "string"}
+              },
+              "required": ["keyword"]
+            }
+          }
+        ]
+      }
+    },
+    "get_item_prices": {
+      "simulated": true,
+      "marketHashName": "AK-47 | Case Hardened (Field-Tested)",
+      "dataList": [
+        {
+          "platform": "BUFF",
+          "platformItemId": "sim-buff-1",
+          "sellPrice": "11.11",
+          "sellCount": 3,
+          "biddingPrice": "10.10",
+          "biddingCount": 2,
+          "updateTime": 1766140200
+        },
+        {
+          "platform": "YOUPIN",
+          "platformItemId": "sim-youpin-1",
+          "sellPrice": "11.21",
+          "sellCount": 4,
+          "biddingPrice": "10.20",
+          "biddingCount": 1,
+          "updateTime": 1766140200000
+        },
+        {
+          "platform": "C5",
+          "platformItemId": "sim-c5-1",
+          "sellPrice": "11.31",
+          "sellCount": 5,
+          "biddingPrice": "10.30",
+          "biddingCount": 2,
+          "updateTime": 1766140200
+        },
+        {
+          "platform": "HALOSKINS",
+          "platformItemId": "sim-halo-1",
+          "sellPrice": "11.41",
+          "sellCount": 1,
+          "biddingPrice": "10.40",
+          "biddingCount": 1,
+          "updateTime": 0
+        },
+        {
+          "platform": "Steam",
+          "platformItemId": "sim-steam-1",
+          "sellPrice": "12.00",
+          "sellCount": 8,
+          "biddingPrice": null,
+          "biddingCount": null,
+          "updateTime": 1766140200
+        }
+      ]
+    },
+    "get_item_average_price_7d": {
+      "simulated": true,
+      "marketHashName": "AK-47 | Case Hardened (Field-Tested)",
+      "avgPrice": "11.00",
+      "dataList": [
+        {"date": "2026-12-13", "avgPrice": "10.90", "simulated": true},
+        {"date": "2026-12-14", "avgPrice": "11.00", "simulated": true}
+      ]
+    },
+    "get_item_kline": {
+      "simulated": true,
+      "data": [
+        [1766053800, "10.00", "10.50", "10.80", "9.90"],
+        [1766140200, "10.50", "11.00", "11.20", "10.40"]
+      ]
+    },
+    "get_broad_index": {
+      "simulated": true,
+      "broadMarketIndex": "1000.00",
+      "updateTime": 1766140200,
+      "diffYesterday": "1.00",
+      "diffYesterdayRatio": "0.001",
+      "historyMarketIndexList": [
+        {"time": 1766053800, "value": "999.00"},
+        {"time": 1766140200, "value": "1000.00"}
+      ]
+    },
+    "get_broad_kline": {
+      "simulated": true,
+      "data": [
+        [1766053800, "998.00", "999.00", "1001.00", "997.00"],
+        {"time": 1766140200, "open": "999.00", "close": "1000.00", "high": "1002.00", "low": "998.50", "value": "1000.00"}
+      ]
+    },
+    "auth_error": {
+      "jsonrpc": "2.0",
+      "id": 3,
+      "result": {
+        "isError": true,
+        "content": [
+          {"type": "text", "text": "开放平台拒绝了凭证"}
+        ]
+      }
+    },
+    "quota_error": {
+      "jsonrpc": "2.0",
+      "id": 3,
+      "result": {
+        "isError": true,
+        "content": [
+          {"type": "text", "text": "该接口已达到配额上限，请 2 分钟后重试"}
+        ]
+      }
+    }
+  },
+  "open": {
+    "base": {
+      "success": true,
+      "errorCode": 0,
+      "errorMsg": "",
+      "data": [
+        {
+          "marketHashName": "AK-47 | Case Hardened (Field-Tested)",
+          "name": "AK-47 | Case Hardened (Field-Tested)",
+          "simulated": true
+        },
+        {
+          "marketHashName": "SIMULATED | Placeholder Item (Factory New)",
+          "name": "SIMULATED | Placeholder Item (Factory New)",
+          "simulated": true
+        }
+      ]
+    },
+    "price_batch": {
+      "success": true,
+      "errorCode": 0,
+      "errorMsg": "",
+      "data": [
+        {
+          "marketHashName": "AK-47 | Case Hardened (Field-Tested)",
+          "dataList": [
+            {
+              "platform": "BUFF",
+              "platformItemId": "sim-buff-1",
+              "sellPrice": "11.11",
+              "sellCount": 3,
+              "biddingPrice": "10.10",
+              "biddingCount": 2,
+              "updateTime": 1766140200
+            },
+            {
+              "platform": "YOUPIN",
+              "platformItemId": "sim-youpin-1",
+              "sellPrice": "11.21",
+              "sellCount": 4,
+              "biddingPrice": "10.20",
+              "biddingCount": 1,
+              "updateTime": 1766140200000
+            }
+          ]
+        }
+      ]
+    },
+    "price_single": {
+      "success": true,
+      "errorCode": 0,
+      "data": {
+        "marketHashName": "AK-47 | Case Hardened (Field-Tested)",
+        "dataList": [
+          {
+            "platform": "C5",
+            "platformItemId": "sim-c5-1",
+            "sellPrice": "11.31",
+            "sellCount": 5,
+            "biddingPrice": "10.30",
+            "biddingCount": 2,
+            "updateTime": 1766140200
+          }
+        ]
+      }
+    },
+    "auth_error": {
+      "success": false,
+      "errorCode": 401,
+      "errorMsg": "开放平台拒绝了凭证",
+      "data": null
+    },
+    "quota_error": {
+      "success": false,
+      "errorCode": 429,
+      "errorMsg": "该接口已达到配额上限",
+      "data": null
+    }
+  }
+}
