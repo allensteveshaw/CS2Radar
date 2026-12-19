@@ -80,7 +80,7 @@ export function HoldingAdvice({name}:{name:string}){
   return data?<Advice item={data}/>:error?<ErrorBox message={error} onRetry={reload}/>:null;
 }
 
-function Detail({name,requested,refresh}:{name:string;requested:number;refresh:()=>void}){
+function Detail({name,requested,refresh,configured}:{name:string;requested:number;refresh:()=>void;configured?:boolean}){
   const {data:d,error,reload,loading}=useApi<Item>(path(name));
   const toast=useToast();
   const [now,setNow]=useState(Date.now);
@@ -96,8 +96,9 @@ function Detail({name,requested,refresh}:{name:string;requested:number;refresh:(
       <div className="row wrap">
         <div className="research-hit current"><Icon hit={{...d.display,name}}/><div><h2>{d.display?.zh||name}</h2><span className="muted">{name}</span></div></div>
         <button className="btn" onClick={watch}>＋ 自选</button>
-        {!d.demo&&<button className="btn primary" onClick={refresh} disabled={requested>0&&now-requested<10000}>刷新报价</button>}
+        {!d.demo&&(configured===false?<Link to="/start?step=market" className="btn primary">连接行情 →</Link>:<button className="btn primary" onClick={refresh} disabled={requested>0&&now-requested<10000}>刷新报价</button>)}
       </div>
+      {!d.demo&&configured===false&&!d.quotes.length?<p>已找到饰品。连接 SteamDT 后可查看报价、历史走势和本地分析。<Link to="/start?step=market">带我设置 →</Link></p>:<>
       <div className="market-stats">
         <div>在售中位价<strong>{fmtMoney(d.median_cents)}</strong></div>
         <div>最高有效求购<strong>{fmtMoney(d.bid_cents)}</strong></div>
@@ -106,9 +107,11 @@ function Detail({name,requested,refresh}:{name:string;requested:number;refresh:(
       </div>
       <div className="muted small">{d.demo?'演示行情':'SteamDT · 本地缓存'}　{d.average_7d?'均价采于 '+fmtTime(d.average_7d.fetched_at)+(d.average_7d.currency_assumed?' · 按人民币计':''):''}
         {!d.quotes.length&&' 暂无平台报价，刷新后按配额更新。'}</div>
+      </>}
     </section>
-    <Advice item={d}/>
+    {!d.demo&&configured===false&&!d.quotes.length?null:<><Advice item={d}/>
     <section className="panel"><h3 className="panel-title">价格历史 · 人民币</h3><History daily={d.daily_bars}/></section>
+    </>}
     {!!d.quotes.length&&<section className="panel"><h3 className="panel-title">分平台报价</h3>
       <div style={{overflowX:'auto'}}><table className="data" style={{width:'100%'}}>
         <thead><tr><th>平台</th><th>在售</th><th>在售数</th><th>求购</th><th>求购数</th><th>北京时间</th></tr></thead>
@@ -121,7 +124,7 @@ function Detail({name,requested,refresh}:{name:string;requested:number;refresh:(
     </section>}
   </>;
 }
-export function ItemLookup(){
+export function ItemLookup({configured}:{configured?:boolean}){
   const [params,setParams]=useSearchParams();
   const name=params.get('name')||'AK-47 | Redline (Field-Tested)';
   const [q,setQ]=useState('');
@@ -151,7 +154,7 @@ export function ItemLookup(){
     }catch(e){toast(errorMessage(e),'err')}
   }
   function select(hit:Hit){
-    setParams({name:hit.name});setQ('');void refresh(hit.name);
+    setParams({name:hit.name});setQ('');if(configured)void refresh(hit.name);
   }
   return <div className="research-page">
     <header className="page-head"><div><h1>查饰品</h1><div className="sub">按名称、皮肤与磨损搜索，选中后更新行情</div></div><Link to="/market">查看大盘 →</Link></header>
@@ -167,6 +170,6 @@ export function ItemLookup(){
           <div><b>{h.zh||h.name}</b><div className="muted small">{h.name}</div></div></button>)}
       </div>}
     </section>
-    <Detail name={name} key={name} requested={req.name===name?req.time:0} refresh={()=>void refresh(name)}/>
+    <Detail name={name} key={name} configured={configured} requested={req.name===name?req.time:0} refresh={()=>void refresh(name)}/>
   </div>;
 }

@@ -135,6 +135,7 @@ class AppService:
         self.started_at = self.clock.now_iso()
         self.scheduler = Scheduler(SqliteQuotaStore(self.db), dict(DEFAULT_LIMITS), self.clock)
         self.steam = steam_client or SteamDTClient(lambda: (None if settings.demo else config.steamdt_key()))
+        self._managed_steam = steam_client is None
         self.run_loop = run_loop
         self.tick_interval = tick_interval
         self.refresh = {"holdings_s": 180, "watchlist_s": 600, "discover_s": 1800, "market_s": 180}
@@ -288,6 +289,23 @@ class AppService:
             except Exception:
                 pass
 
+    async def apply_desktop_settings(self, new_keys):
+        """Apply native changes between network tasks. Keep API secrets out of the web UI."""
+        import desktop_keys
+        async with self._tick_lock:
+            old = desktop_keys.keys
+            desktop_keys.keys = dict(new_keys)
+            if (old.get("ai"), old.get("provider")) != (new_keys.get("ai"), new_keys.get("provider")):
+                self.ai_budget.set_enabled(False)
+            if old.get("steamdt") != new_keys.get("steamdt"):
+                await self.steam.aclose()
+                self.steam = SteamDTClient(lambda: None if self.demo else config.steamdt_key())
+                state = get_sync(self.db.conn, "service_state", {}) or {}
+                for name in ("last_success_at", "last_attempt_at", "last_error", "last_schedule"):
+                    state.pop(name, None)
+                set_sync(self.db.conn, "service_state", state)
+                self._after_init_sync_state()
+
     # ------------------------------------------------------------------ demo switching
     def switch_demo(self, enable: bool) -> dict[str, Any]:
         target = (config.DATA_DIR / config.DB_DEMO_NAME) if enable else (config.DATA_DIR / config.DB_PROD_NAME)
@@ -315,6 +333,7 @@ class AppService:
         if enable:
             self._seed_demo_showcase()
         set_sync(self.db.conn, "service_state", {"demo": enable})
+        self._after_init_sync_state()
         return {"demo": enable, "db": target.name}
 
     # ------------------------------------------------------------------ helpers
@@ -1314,13 +1333,14 @@ class AppService:
             now_iso = to_iso(now_dt)
             self._last_tick = now_iso
             self._tick_backoff_ids: set[str] = set()
-            if not self.demo:
+            offline = self._managed_steam and not self.demo and not config.steamdt_key()
+            if not self.demo and not offline:
                 try:
                     self._maybe_schedule_round_robin(now_dt)
                 except Exception:
                     pass
             # run up to 3 due tasks per tick
-            for _ in range(3):
+            for _ in range(0 if offline else 3):
                 # 每次派发只取一次额度；若网络/协议退避把任务留在队列，下一轮同 tick 再次 next_due 会得到同一任务，
                 # 用 not_before 跳过（不睡眠，其他任务仍在后面的 tick 处理）。
                 task = self.scheduler.next_due(now_dt, skip_not_before=self._tick_backoff_ids)
@@ -1421,9 +1441,10 @@ class AppService:
                 "enabled": bool(key) and not st.get("auth_disabled"),
                 "auth_disabled": bool(st.get("auth_disabled")),
                 "last_success_at": self._last_sync()[0],
+                "error_kind": ((get_sync(self.db.conn, "service_state", {}) or {}).get("last_error") or {}).get("kind"),
                 "degraded": (["demo_simulated"] if self.demo else ([] if key else ["not_configured"])),
             },
-            "ai": {"enabled": bool(ai_settings.get("enabled")) and ai_is_configured(), "configured": ai_is_configured(), "model": config.ai_model()},
+            "ai": {"enabled": bool(ai_settings.get("enabled")) and ai_is_configured(), "configured": ai_is_configured(), "model": config.ai_model(), "paused":bool(ai_settings.get("paused"))},
             "inventory": {"count": len(holdings), "total_quantity": sum(int(h["quantity"]) for h in holdings), "source": "steam" if get_kv(self.db.conn, "steam_profile") else "csv"},
             "inventory_source": {"available": True, "mode": "steam_manual_or_csv", "automatic": False},
             "steam_coverage": get_kv(self.db.conn, "steam_profile", {}).get("coverage"),

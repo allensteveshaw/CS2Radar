@@ -9,7 +9,7 @@ interface Market {
   index:{value:number|null;as_of:string|null};
   daily:Bar[];weekly:Bar[];demo:boolean;kline:{time:string;value:number}[];
 }
-export default function MarketPage(){
+export default function MarketPage({configured}:{configured?:boolean}){
   const {data,error,reload}=useApi<Market>('/market?range=all');
   const [busy,setBusy]=useState(false);
   const toast=useToast();
@@ -29,11 +29,11 @@ export default function MarketPage(){
   return <>
     <header className="page-head"><div><h1>市场大盘</h1><div className="sub">SteamDT 综合指数 · 北京时间 {fmtTime(data?.index?.as_of)}</div></div>
       <div className="row wrap"><Link className="btn" to="/research">查饰品 →</Link>
-      {!data?.demo&&<button className="btn primary" disabled={busy} onClick={refresh}>刷新行情</button>}</div>
+      {!data?.demo&&(configured===false?<Link className="btn primary" to="/start?step=market">连接行情 →</Link>:<button className="btn primary" disabled={busy} onClick={refresh}>刷新行情</button>)}</div>
     </header>
     {error&&<ErrorBox message={error} onRetry={reload}/>}
     {data?.demo&&<p className="notice warn">演示模式 · 模拟行情</p>}
-    {data&&<section className="panel">
+    {data&&!data.demo&&configured===false&&!bars.length?<section className="panel"><h2>想看真实大盘？</h2><p>只需连接 SteamDT，无需导入库存或开通 AI。也可以点右上角「演示模式」先体验图表。</p><Link to="/start?step=market">带我连接行情 →</Link></section>:data&&<section className="panel">
       <div className="market-stats">
         <div>当前指数<strong>{current==null?'—':Number(current).toFixed(2)}</strong></div>
         {[7,30,90].map(n=>{

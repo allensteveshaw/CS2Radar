@@ -12,7 +12,7 @@
 
 ![Live inventory gallery with selected items, quotes and trade status](docs/images/holdings.png)
 
-> Screenshots show selected items and actual market quotes at capture time. Prices change. The interface is in Simplified Chinese and prices are in CNY.
+> The inventory and market screenshots show selected items and actual market quotes at capture time. Prices change. The interface is in Simplified Chinese and prices are in CNY.
 
 ## Explore the dashboard
 
@@ -29,7 +29,11 @@
 
 Download the standalone EXE above and double-click it. The dashboard opens in your default browser. No Git, Python or Node.js installation is required. Keep the launcher open and choose **停止并退出** to stop. The initial inventory is empty. Use **演示模式** to try the demo.
 
-- Download the public catalog from the launcher and restart for bilingual search and item images. Enter your own SteamDT key for quotes and optionally a separate AI key in the launcher.
+- Choose **先看演示** to explore without keys or **导入我的库存** to preview an inventory. **连接行情** guides you through obtaining a SteamDT key for live quotes. No inventory is required for market charts.
+- The desktop build includes a bilingual catalog and image links. AI is optional and requires separate billing consent. Keys apply without restarting. Reopen the guide anytime via **新手引导**.
+
+![First-run guide with an illustrative chart](docs/images/welcome.png)
+
 - The app keeps its own data and backups under `%LOCALAPPDATA%\CS2RadarDesktop`, separate from source installations. Keep that folder private. The binary is unsigned. You can verify its checksum on the release page.
 
 ## Run from source
@@ -45,7 +49,7 @@ cd CS2Radar
 
 Open [the local dashboard](http://127.0.0.1:8765/). The striped banner marks demo mode. Choose **退出演示** to switch to a separate personal database. Stop the server with `.\scripts\stop.bat` and restart it with `.\scripts\start.bat`. If needed, pass `-Port 18765` to both scripts.
 
-## Connect your own data
+## Configure a source install
 
 1. **Inventory.** Preview a public Steam inventory or import a locally saved inventory JSON or [CSV](templates/inventory-template.csv). Verify the quantities before confirming. Enter purchase costs later if needed. Estimates exclude premiums for stickers, float and special patterns.
 2. **Catalog.** Run `.\.venv\Scripts\python.exe scripts\build_item_catalog.py` at the project root and restart. To cache images, optionally pass a path to a local inventory JSON outside the repository.

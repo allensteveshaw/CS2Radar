@@ -1,4 +1,5 @@
 """Windows desktop launcher for the loopback-only dashboard."""
+import asyncio
 import ctypes
 import msvcrt
 import os
@@ -43,57 +44,75 @@ def setup():
     return lock
 
 
-def edit_credentials(root):
-    dialog = tk.Toplevel(root)
-    dialog.title("本机 API 设置")
+def edit_credentials(root, target, apply):
+    active = getattr(root, "dialog", None)
+    if active and active.winfo_exists():
+        active.lift()
+        active.focus_force()
+        return
+    dialog = root.dialog = tk.Toplevel(root)
+    dialog.title("连接行情" if target == "steamdt" else "设置 AI 解读")
     dialog.transient(root)
     dialog.grab_set()
-    dialog.configure(bg=BG, padx=25, pady=20)
+    dialog.configure(bg=BG, padx=26, pady=20)
     dialog.resizable(False, False)
     previous = desktop_keys.read(STORE)
+    is_ai = target == "ai"
     provider = tk.StringVar(value=previous.get("provider", "dashscope"))
-    fields = {}
-    def label(text, color=FG):
-        tk.Label(dialog, text=text, font=(FONT, 10), bg=BG, fg=color).pack(anchor="w", pady=5)
-    label("凭证由当前 Windows 用户加密保存，留空保留原值。", MUTED)
-    for name, title in (("steamdt", "SteamDT 行情"), ("ai", "DeepSeek 按量 API")):
-        label(title + ("   ·  已保存" if previous.get(name) else "   ·  未配置"))
-        if name == "ai":
-            for value, text in (("dashscope", "百炼北京  /  DeepSeek 1214"), ("deepseek", "DeepSeek 官方  /  Flash")):
-                tk.Radiobutton(dialog, text=text, variable=provider, value=value, bg=BG, fg=MUTED,
-                               activebackground=BG, activeforeground=FG, selectcolor=CARD,
-                               font=(FONT, 10)).pack(anchor="w")
-        box = tk.Entry(dialog, show="●", width=45, bg=CARD, fg=FG, insertbackground=FG, font=(FONT, 11))
-        box.pack(fill="x", ipady=5, pady=(0, 8))
-        fields[name] = box
+    def label(text, color=FG, size=10):
+        tk.Label(dialog, text=text, font=(FONT, size), bg=BG, fg=color, justify="left",
+                 wraplength=420).pack(anchor="w", pady=6)
+    label("可选 · DeepSeek 解读" if is_ai else "连接 SteamDT 行情", TEAL, 15)
+    if is_ai:
+        label("选择密钥来源。保存不收费，网页中手动启用并请求解读后才会调用。", MUTED)
+        for value, text in (("dashscope", "阿里云百炼北京 · 通用按量密钥（1214）"), ("deepseek", "DeepSeek 官方 · 按量密钥（Flash）")):
+            tk.Radiobutton(dialog, text=text, variable=provider, value=value, bg=BG, fg=MUTED,
+                           activebackground=BG, activeforeground=FG, selectcolor=CARD,
+                           font=(FONT, 10)).pack(anchor="w")
+    else:
+        label("在 SteamDT 登录后，打开个人中心 → API 管理，申请并复制 API Key。不要填写 Steam 密码。", MUTED)
+        ttk.Button(dialog, text="查看官方申请说明 ↗", command=lambda: os.startfile("https://doc.steamdt.com/")).pack(anchor="w")
+    label("粘贴新的 API Key 以替换已保存的密钥" if previous.get(target) else "粘贴 API Key")
+    box = tk.Entry(dialog, show="●", width=43, bg=CARD, fg=FG, insertbackground=FG, font=(FONT, 11))
+    box.pack(fill="x", ipady=7, pady=(0, 6))
+    label("凭证由当前 Windows 账户加密保存。关闭窗口可取消。", MUTED, 9)
     def submit(clear=False):
+        new = dict(previous)
         if clear:
-            if not messagebox.askyesno("移除凭证", "清除桌面版保存的两个密钥？重启后生效。", parent=dialog):
+            if not messagebox.askyesno("移除密钥", "从本机移除这一项密钥？其他配置将保留。", parent=dialog):
                 return
-            new = {}
+            new.pop(target, None)
+            if is_ai:
+                new.pop("provider", None)
         else:
-            new = dict(previous)
-            for name, box in fields.items():
-                value = box.get().strip()
-                if value:
-                    if (not value.isascii() or not value.isprintable() or " " in value or len(value) < 12
-                            or (name == "ai" and (not value.startswith("sk-") or value.startswith(("sk-sp-", "sk-cp-"))))):
-                        messagebox.showwarning("无法保存", "请检查密钥格式。AI 仅支持通用按量 API。", parent=dialog)
-                        return
-                    new[name] = value
-            if previous.get("ai") and provider.get() != previous.get("provider") and not fields["ai"].get().strip():
-                messagebox.showwarning("需要新密钥", "更换 AI 供应商时请填写对应密钥。", parent=dialog)
+            value = box.get().strip().strip(chr(34)+chr(39)).strip()
+            if value.lower().startswith("bearer "):
+                value = value[7:].strip()
+            if not value.isascii() or not value.isprintable() or " " in value or not 12 <= len(value) <= 4096 or "*" in value:
+                messagebox.showwarning("请重新复制", "请粘贴完整密钥，去掉网址、空格和星号。", parent=dialog)
                 return
-            new["provider"] = provider.get()
+            if is_ai and (not value.startswith("sk-") or value.startswith(("sk-sp-", "sk-cp-"))):
+                messagebox.showwarning("密钥类型不符", "请使用对应平台的标准按量 API Key，套餐专用密钥不能在这里使用。", parent=dialog)
+                return
+            if not is_ai and value.startswith("sk-"):
+                messagebox.showwarning("请核对来源", "这看起来像 AI 密钥。这里仅填写 SteamDT 个人中心的 API Key。", parent=dialog)
+                return
+            new[target] = value
+            if is_ai:
+                new["provider"] = provider.get()
         try:
             desktop_keys.save(STORE, new)
+            apply(new)
         except Exception:
-            messagebox.showerror("保存失败", "请检查当前用户对本地数据目录的写入权限。", parent=dialog)
+            messagebox.showerror("未能应用", "请检查本地目录权限和服务状态，重新打开软件。", parent=dialog)
             return
         dialog.destroy()
-        messagebox.showinfo("已保存", "请停止并重新启动桌面版。AI 还需在网页设置中手动启用。", parent=root)
-    ttk.Button(dialog, text="保存配置", command=submit).pack(side="right", pady=10)
-    ttk.Button(dialog, text="清除凭证", command=lambda: submit(True)).pack(side="left", pady=10)
+    ttk.Button(dialog, text="保存并应用", command=submit).pack(side="right", pady=10)
+    if previous.get(target):
+        ttk.Button(dialog, text="移除此密钥", command=lambda: submit(True)).pack(side="left", pady=10)
+    box.bind("<Return>", lambda _: submit())
+    dialog.lift()
+    dialog.after(100, box.focus_force)
 
 
 def run():
@@ -112,7 +131,7 @@ def run():
         return el
     label("CS2Radar", TEAL, 23, "bold")
     status = label("正在启动本机服务…", FG, 12)
-    label("关闭浏览器后仍会继续运行。退出此窗口可停止服务。", MUTED)
+    label("第一次使用？点「新手引导」。浏览器关闭后可从这里重新打开。", MUTED)
     row = tk.Frame(root, bg=BG)
     row.pack(fill="x", pady=(18, 12))
     def button(text, cmd, primary=False):
@@ -123,23 +142,27 @@ def run():
         return btn
     dashboard = button("打开看板", lambda: os.startfile(state["url"]), True)
     dashboard.configure(state="disabled")
-    button("配置密钥", lambda: edit_credentials(root))
+    guide = button("新手引导", lambda: os.startfile(state["url"] + "start"))
+    guide.configure(state="disabled")
     button("数据目录", lambda: os.startfile(str(HOME)))
-    def download():
-        catalog.configure(state="disabled")
-        note.configure(text="正在从 GitHub 获取公共饰品目录，可继续使用看板。")
-        def work():
-            try:
-                import build_item_catalog
-                build_item_catalog.DATA = DATA
-                build_item_catalog.main([])
-                events.put(("catalog", "图鉴更新完成。请停止并重新打开程序以加载目录。"))
-            except Exception:
-                events.put(("catalog", "下载未完成，请检查 GitHub 网络连接后重试。"))
-        threading.Thread(target=work, daemon=True).start()
-    catalog = button("下载图鉴", download)
-    note = label("已安装公共饰品图鉴" if (DATA / "item-catalog.json").is_file() else
-                 "首次使用可下载图鉴，重启后支持中英文搜索和饰品图片。", MUTED)
+    def apply(new):
+        app = state["app"]
+        future = asyncio.run_coroutine_threadsafe(app.state.service.apply_desktop_settings(new), app.state.loop)
+        note.configure(text="已保存，正在应用设置…")
+        def check():
+            if not future.done():
+                root.after(250, check)
+            elif future.exception():
+                note.configure(text="未能立即应用，请重启程序后检查设置。")
+            else:
+                note.configure(text="已应用。请回到看板查看连接状态。")
+        root.after(250, check)
+    keys = tk.Frame(root, bg=BG)
+    keys.pack(fill="x")
+    for target, name in (("steamdt", "配置行情密钥"), ("ai", "配置 AI 密钥")):
+        tk.Button(keys, text=name, command=lambda t=target: events.put(("edit", t)),
+                  bg=BG, fg=TEAL, relief="flat", cursor="hand2").pack(side="left", padx=(0, 8))
+    note = label("已内置中文图鉴。关闭本窗口会停止本机服务。", MUTED)
     def stop():
         stopped.set()
         status.configure(text="正在保存并停止服务…")
@@ -165,7 +188,8 @@ def run():
                     sock.bind(("127.0.0.1", 0))
                 settings.port = sock.getsockname()[1]
                 state["url"] = f"http://127.0.0.1:{settings.port}/"
-                application = create_app(settings)
+                application = state["app"] = create_app(settings)
+                application.state.request_dialog = lambda target: events.put(("edit", target))
                 cfg = uvicorn.Config(application, host="127.0.0.1", port=settings.port, loop="asyncio",
                                      http="h11", ws="none", lifespan="on", access_log=False,
                                      log_config=None, timeout_graceful_shutdown=6)
@@ -184,14 +208,19 @@ def run():
             if kind == "done":
                 root.destroy()
                 return
-            if kind == "catalog":
-                note.configure(text=text)
-                catalog.configure(state="normal")
+            if kind == "edit":
+                if not state.get("ready"):
+                    note.configure(text="请等待服务启动后再配置。")
+                else:
+                    root.deiconify()
+                    root.lift()
+                    edit_credentials(root, text, apply)
             if kind == "error":
                 messagebox.showerror("启动失败", "本机服务未能启动，请检查数据目录和端口。\n" + text, parent=root)
         if not stopped.is_set() and not state.get("ready") and getattr(state.get("server"), "started", False):
             state["ready"] = True
             dashboard.configure(state="normal")
+            guide.configure(state="normal")
             status.configure(text="●  服务运行中    " + state["url"])
             if "--no-browser" not in sys.argv:
                 try:

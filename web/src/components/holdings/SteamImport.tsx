@@ -41,7 +41,7 @@ async function inventoryFile(file: File) {
   };
 }
 
-export default function SteamImport() {
+export default function SteamImport({onImported}:{onImported?:()=>void} = {}) {
   const [status, setStatus] = useState<Status>();
   const [profile, setProfile] = useState('');
   const [preview, setPreview] = useState<Preview>();
@@ -94,7 +94,8 @@ export default function SteamImport() {
     setError('');
     try {
       await apiPost('/inventory/steam/confirm', { token: preview.token });
-      setDone('已同步 ' + preview.count + ' 条资产，行情已加入刷新队列。');
+      setDone('已导入 ' + preview.count + ' 条库存记录。');
+      onImported?.();
       setPreview(undefined);
       await refresh();
     } catch (e) {
@@ -109,14 +110,19 @@ export default function SteamImport() {
   return <section className="panel" style={{ marginBottom: 18 }}>
     <div className="panel-title">Steam 公开库存</div>
     {status?.demo ? <div className="notice">退出演示模式后即可读取个人仓库。</div> : <>
-      <p className="muted small">手动读取 CS2 库存，按资产 ID 保留已录入的成本。确认后自动更新行情。</p>
+      <p className="muted">登录 Steam 后，<a href="https://steamcommunity.com/my/" target="_blank" rel="noreferrer">打开我的个人主页 ↗</a>，等页面跳转后，复制浏览器地址栏里的完整链接。也可直接填 17 位 SteamID。</p>
+      <p className="small muted">例如 steamcommunity.com/id/你的昵称/ 或 steamcommunity.com/profiles/17位数字/。只读取公开的 CS2 库存，不需要密码、Cookie 或 Steam API 密钥。</p>
       <div className="row wrap">
         <input className="input" style={{flex:'1 1 270px', minWidth:0}} aria-label="Steam 主页或 SteamID64"
           value={profile} placeholder="Steam 个人主页链接或 SteamID64" disabled={busy || !!status?.last_import}
-          onChange={e => {setProfile(e.target.value); setPreview(undefined); setError('');}} />
+          onChange={e => {setProfile(e.target.value.trim().replace(/^(?:https?:\/\/)?steamcommunity\.com\//i,'https://steamcommunity.com/').replace(/^(https:\/\/steamcommunity\.com\/(?:id|profiles)\/[^/?#]+)(?:\/inventory)?\/?(?:[?#].*)?$/i,'$1/')); setPreview(undefined); setError('');}} />
         <button className="btn primary" disabled={busy || !profile.trim() || wait > 0}
           onClick={() => void read()}>{busy ? '处理中…' : wait > 0 ? '等待 ' + wait + ' 秒' : '读取并预览'}</button>
       </div>
+      <details style={{marginTop:12}}><summary style={{cursor:'pointer'}}>读不到库存，或不想公开？</summary>
+        <p>可在 Steam「编辑个人资料 → 隐私设置」检查库存可见性。公开后其他人也能看到你的库存，请自行决定。</p>
+        <p>保留私密设置也可以用下方文件导入、<Link to="/import">导入表格</Link> 或到 <Link to="/holdings">仓库手动添加</Link>。读取失败时，原有库存保持不变。</p>
+      </details>
       {status?.last_import && <p className="muted small">上次同步 {new Date(status.last_import).toLocaleString('zh-CN')}</p>}
       {!!status?.coverage?.missing && <p className="notice warn">上次仅收到 {status.coverage.visible} / {status.coverage.reported} 件，缺少 {status.coverage.missing} 件明细。稍后重新同步可以补齐新出现的资产。</p>}
       {wait > 60 && <p className="notice warn">Steam 限流中。冷却结束后可手动读取，或使用下方文件导入。</p>}

@@ -37,6 +37,10 @@ $base = $run.base
 try {
     $b = Invoke-RestMethod "$base/api/bootstrap"
     if ($b.demo -or $b.steamdt.configured -or $b.ai.configured -or -not $b.first_run) {throw 'Not a fresh install'}
+    if (-not $b.guide.desktop -or $b.guide.dismissed -or $b.guide.catalog -lt 10000) {throw 'Setup state unavailable'}
+    $found = Invoke-RestMethod "$base/api/market/search?q=Redline"
+    if (-not $found.total) {throw 'Bundled search index missing'}
+    $null = Invoke-RestMethod "$base/api/guide/dismiss" -Method Post -Headers @{Origin=$base;'X-CS2Radar'='guide'}
     if ((Invoke-RestMethod "$base/api/holdings").total -ne 0) {throw 'Unexpected items'}
     if ((Invoke-WebRequest "$base/research" -UseBasicParsing).Content -notmatch 'src="(/assets/[^"]+\.js)"') {throw 'No frontend bundle'}
     $asset = $Matches[1]
@@ -55,6 +59,7 @@ $run = Start-RadarTest
 try {
     if (-not (Invoke-RestMethod ($run.base+'/api/bootstrap')).demo) {throw 'Demo state lost'}
     $null = Invoke-RestMethod ($run.base+'/api/demo/stop') -Method Post -ContentType application/json -Body '{}'
+    if (-not (Invoke-RestMethod ($run.base+'/api/bootstrap')).guide.dismissed) {throw 'Guide preference lost'}
     if ((Invoke-RestMethod ($run.base+'/api/holdings')).total -ne 0) {throw 'Demo data leaked'}
     Write-Output 'PASS restart, persistent demo mode and isolated live inventory'
 } finally { Stop-RadarTest $run }

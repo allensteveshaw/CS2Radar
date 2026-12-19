@@ -14,18 +14,21 @@ import DiscoverPage from './pages/DiscoverPage';
 import SignalsPage from './pages/SignalsPage';
 import NotificationsPage from './pages/NotificationsPage';
 import SettingsPage from './pages/SettingsPage';
+import StartPage from './pages/StartPage';
 
-interface Bootstrap {
+export interface Bootstrap {
+  guide: {desktop:boolean;dismissed:boolean;catalog:number};
   first_run: boolean;
   demo: boolean;
   steamdt: {
     configured: boolean;
     enabled?: boolean;
     auth_disabled: boolean;
+    error_kind?: string | null;
     last_success_at: string | null;
     degraded?: string[];
   };
-  ai: { enabled: boolean; configured: boolean; model: string };
+  ai: { enabled: boolean; configured: boolean; model: string; paused?:boolean };
   inventory: { count: number; total_quantity: number; source: string };
   steam_coverage?: { visible: number; reported: number; missing: number };
   buff_pending?: number;
@@ -137,16 +140,15 @@ function Shell() {
     };
   }, []);
 
-  const toggleDemo = async () => {
+  const toggleDemo = async (direct=false) => {
     if (!boot) return;
     const starting = !boot.demo;
-    if (starting && !window.confirm('进入演示模式：将切换到独立演示库并加载模拟数据（不代表实时行情），正式库不受影响。继续？')) return;
+    if (starting && !direct && !window.confirm('演示使用独立的模拟仓库，不会更改你的库存。现在进入吗？')) return;
     setSwitching(true);
     try {
       await apiPost(starting ? '/demo/start' : '/demo/stop');
       toast(starting ? '已进入演示模式（模拟数据）' : '已退出演示模式，回到正式库', 'ok');
-      window.location.href = '/';
-      window.location.reload();
+      window.location.assign(starting ? '/' : location.pathname==='/start' ? '/start' : '/');
     } catch (e) {
       toast(`切换失败：${e instanceof Error ? e.message : String(e)}`, 'err');
     } finally {
@@ -158,12 +160,15 @@ function Shell() {
   const statusLabel: Record<string, string> = {
     live: '行情有效',
     stale: '数据陈旧',
-    offline: '离线/未配置',
-    empty: '待导入',
+    offline: '未连接行情',
+    empty: '等待行情',
     demo: '演示模式',
   };
   const unread = live?.unread ?? 0;
   const isDemo = boot?.demo === true;
+  const intro = !!boot && !isDemo && boot.first_run && !boot.guide.dismissed;
+  const setup = boot && <StartPage boot={boot} refresh={loadBoot} switching={switching}
+    toggleDemo={()=>void toggleDemo(true)} />;
 
   return (
     <div className="app-shell">
@@ -185,13 +190,14 @@ function Shell() {
           ))}
         </nav>
         <div className="topbar-status">
-          <span className="hide-mobile" title={live?.freshness?.quote_latest_at ?? undefined}>
+          <Link className="btn sm" to="/start">新手引导</Link>
+          {!intro && location.pathname!=='/start' && <span className="hide-mobile" title={live?.freshness?.quote_latest_at ?? undefined}>
             <span className={`dot ${connOk ? status : 'offline'}`} /> {connOk ? statusLabel[status] ?? status : '连接中断'}
             {live?.as_of ? ` · ${fmtShortTime(live.as_of)}` : ''}
-          </span>
+          </span>}
           <button
             className={`btn sm ${isDemo ? 'danger' : ''}`}
-            onClick={toggleDemo}
+            onClick={()=>void toggleDemo()}
             disabled={switching || !boot}
             title={isDemo ? '退出演示并回到正式库' : '切换到独立演示库（模拟数据）'}
           >
@@ -202,24 +208,20 @@ function Shell() {
 
       {isDemo ? (
         <div className="demo-banner" role="status">
-          <span>⚠ 演示模式 · 当前显示的是模拟数据，不是实时行情 · 使用独立演示库</span>
-          <button className="btn sm danger" onClick={toggleDemo} disabled={switching}>
-            退出演示
-          </button>
+          <span>演示中 · 所有数字都是模拟数据，与你的库存分开保存。</span>
+          <Link className="btn sm" to="/start">设置我的仓库 →</Link>
         </div>
       ) : null}
 
       {!connOk ? (
         <div className="notice err" style={{ margin: '8px 16px 0' }}>
-          无法连接本机服务，请确认 CS2Radar 正在运行（scripts\start.bat）。数据可能不是最新。
+          无法连接看板。请重新打开 CS2Radar，使用启动窗口里的「打开看板」。源码版可运行 scripts\start.bat。
         </div>
       ) : null}
 
-      {boot?.steamdt?.auth_disabled ? (
+      {boot?.steamdt?.configured && boot.steamdt.auth_disabled && location.pathname!=='/start' && !intro ? (
         <div className="notice warn" style={{ margin: '8px 16px 0' }}>
-          SteamDT 拒绝了凭证，相关外部调用已停用。请在本机核对环境变量 STEAMDT_API_KEY 后重启服务或在
-          <Link to="/settings"> 设置页 </Link>
-          确认恢复。当前展示最后有效快照/空态。
+          SteamDT 未接受密钥，已暂停行情更新。<Link to="/start?step=market">重新配置行情 →</Link>
         </div>
       ) : null}
 
@@ -232,12 +234,13 @@ function Shell() {
             {'　'}<Link to="/import">核对库存 →</Link>
           </div>}
         <Routes>
-          <Route path="/" element={<OverviewPage />} />
+          <Route path="/" element={!boot&&connOk ? null : intro ? setup : <OverviewPage configured={boot?.steamdt.configured} rejected={boot?.steamdt.auth_disabled}/>} />
+          <Route path="/start" element={setup} />
           <Route path="/holdings" element={<HoldingsPage />} />
           <Route path="/holdings/:itemId" element={<HoldingDetailPage />} />
           <Route path="/import" element={<ImportPage />} />
-          <Route path="/market" element={<MarketPage />} />
-          <Route path="/research" element={<ItemLookup />} />
+          <Route path="/market" element={<MarketPage configured={boot?.steamdt.configured} />} />
+          <Route path="/research" element={<ItemLookup configured={boot?.steamdt.configured} />} />
           <Route path="/watchlist" element={<WatchlistPage />} />
           <Route path="/discover" element={<DiscoverPage />} />
           <Route path="/signals" element={<SignalsPage />} />

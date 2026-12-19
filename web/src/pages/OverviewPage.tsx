@@ -53,7 +53,7 @@ function MetricCard({
   );
 }
 
-export default function OverviewPage() {
+export default function OverviewPage({configured,rejected}:{configured?:boolean;rejected?:boolean}) {
   const toast = useToast();
   const [range, setRange] = useState<RangeKey>('7d');
   const [refreshing, setRefreshing] = useState(false);
@@ -125,7 +125,7 @@ export default function OverviewPage() {
     setRefreshing(true);
     try {
       const res = await apiPost<{ queued?: number; note?: string }>('/sync/refresh', { scope: 'all' });
-      toast(res.note ? res.note : `已入队刷新，新增 ${res.queued ?? 0} 项`, 'ok');
+      toast(res.note ? res.note : `已安排 ${res.queued ?? 0} 项更新，稍后自动显示。`, 'ok');
       void reload();
     } catch (e) {
       toast(`刷新失败：${errorMessage(e)}`, 'err');
@@ -165,20 +165,15 @@ export default function OverviewPage() {
           <button className="btn sm" onClick={() => void reload()}>
             重新加载
           </button>
-          <button className="btn sm primary" disabled={refreshing} onClick={() => void refreshQuotes()}>
+          {!data.demo&&configured===false?<Link className="btn sm primary" to="/start?step=market">连接行情</Link>:<button className="btn sm primary" disabled={refreshing} onClick={() => void refreshQuotes()}>
             {refreshing ? '刷新中…' : '刷新行情'}
-          </button>
+          </button>}
         </div>
       </div>
 
       {error ? <ErrorBox message={error} onRetry={reload} /> : null}
 
-      {data.freshness.stale ? (
-        <div className="notice warn" style={{ marginBottom: 10 }}>
-          数据陈旧：信号与建议已降级
-        </div>
-      ) : null}
-      {data.banner ? (
+      {!needQuotes && !empty && !rejected && data.banner ? (
         <div className="notice warn" style={{ marginBottom: 10 }}>
           {data.banner}
         </div>
@@ -187,7 +182,7 @@ export default function OverviewPage() {
       {empty ? (
         <div className="panel">
           <EmptyState
-            title="正式库尚无持仓"
+            title="还没有饰品，先选一种开始方式"
             action={
               <div className="row wrap" style={{ justifyContent: 'center' }}>
                 <Link className="btn primary" to="/import">
@@ -196,8 +191,8 @@ export default function OverviewPage() {
                 <button className="btn" disabled={demoBusy} onClick={() => void startDemo()}>
                   {demoBusy ? '切换中…' : '进入演示模式'}
                 </button>
-                <Link className="btn ghost" to="/settings">
-                  查看设置
+                <Link className="btn ghost" to="/start">
+                  新手引导
                 </Link>
               </div>
             }
@@ -207,10 +202,10 @@ export default function OverviewPage() {
         </div>
       ) : (
         <>
-          {needQuotes ? (
-            <div className="notice warn" style={{ marginBottom: 10 }}>
-              已有持仓但尚无有效报价。请在本机配置 STEAMDT_API_KEY 后刷新行情，或进入演示模式查看模拟报价。
-              <Link to="/settings"> 前往设置</Link>
+          {needQuotes && (!configured || !rejected) ? (
+            <div className="notice info" style={{ marginBottom: 10 }}>
+              库存已保存。{configured?'首次获取报价可能需要几分钟，未估值的饰品不会按零元计算。':'连接 SteamDT 后就能看到估值和涨跌。'}
+              <Link to="/start?step=market"> {configured?'检查行情连接':'带我设置'} →</Link>
             </div>
           ) : null}
 

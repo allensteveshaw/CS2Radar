@@ -88,6 +88,7 @@ def create_app(settings: config.Settings | None = None, *, clock: Clock | None =
 
     @asynccontextmanager
     async def lifespan(app: FastAPI):
+        app.state.loop = asyncio.get_running_loop()
         await svc.startup()
         try:
             yield
@@ -166,7 +167,28 @@ def create_app(settings: config.Settings | None = None, *, clock: Clock | None =
 
     @app.get("/api/bootstrap")
     async def bootstrap():
-        return _with_demo(svc.bootstrap())
+        result = svc.bootstrap()
+        result["guide"] = {"desktop": callable(getattr(app.state, "request_dialog", None)),
+                           "dismissed": (config.DATA_DIR / ".intro-seen").exists(),
+                           "catalog": len(display_items)}
+        return _with_demo(result)
+
+    @app.post("/api/guide/{action}")
+    async def guide_action(action: str, request: Request):
+        # Only open the native editor. This endpoint never accepts credentials.
+        if request.headers.get("origin") != str(request.base_url).rstrip("/") or request.headers.get("x-cs2radar") != "guide":
+            return _error(403, "origin", "请在本机看板中操作")
+        if await request.body():
+            return _error(400, "unexpected_body", "此操作不接收填写内容")
+        if action == "dismiss":
+            (config.DATA_DIR / ".intro-seen").touch()
+        elif action in ("steamdt", "ai") and callable(getattr(app.state, "request_dialog", None)):
+            if svc.demo:
+                return _error(409, "demo", "请先退出演示")
+            app.state.request_dialog(action)
+        else:
+            return _error(404, "unsupported", "请在桌面版中打开")
+        return {"ok": True}
 
     @app.get("/api/live")
     async def live():
@@ -208,10 +230,14 @@ def create_app(settings: config.Settings | None = None, *, clock: Clock | None =
         return {"items": items, "total": len(items), "demo": svc.demo}
 
     catalog_file = config.DATA_DIR / "item-catalog.json"
-    try:
-        display_items = json.loads(catalog_file.read_bytes())
-    except (OSError, ValueError):
-        display_items = {}
+    display_items = {}
+    for source in (config.PROJECT_DIR / "public-items.json", catalog_file):
+        try:
+            items = json.loads(source.read_bytes())
+            if isinstance(items, dict):
+                display_items.update({k:v for k,v in items.items() if isinstance(v,dict) and isinstance(v.get("zh"),str)})
+        except (OSError, ValueError):
+            pass
 
     def terms(text):
         return re.sub(r"[\s|·.（）()★™_\-]+", "", text.casefold())

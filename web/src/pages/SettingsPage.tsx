@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { apiGet, apiPatch, apiPost, errorMessage } from '../api/client';
 import { useApi, useToast, Loading, ErrorBox, EmptyState } from '../components/common/Ui';
 import { fmtTime, fmtShortTime } from '../lib/format';
@@ -240,7 +241,7 @@ export default function SettingsPage() {
     setBusy(scope);
     try {
       const res = await apiPost<{ queued?: number; note?: string }>('/sync/refresh', { scope });
-      toast(res.note ? res.note : `已入队（优先级 2），排队新增 ${res.queued ?? 0} 项；受每日/每分钟额度约束`, 'ok');
+      toast(res.note ? res.note : `已安排 ${res.queued ?? 0} 项更新，数据将分批显示。`, 'ok');
       void reload();
     } catch (e) {
       toast(`刷新失败：${errorMessage(e)}`, 'err');
@@ -302,7 +303,7 @@ export default function SettingsPage() {
           </div>
           {!ai.configured ? (
             <div className="muted" style={{ marginTop: 6, fontSize: 12 }}>
-              {ai.token_plan && '当前套餐仅供 OpenCode 交互使用。到「查饰品」复制复核材料，粘贴给 DeepSeek 1214。'}网页直连需要标准按量 API。Windows 版请在启动窗口配置密钥，源码版请运行 scripts/setup-deepseek.bat。重启后手动启用。
+              {ai.token_plan && '当前套餐仅供 OpenCode 交互使用。'}网页直连需要按量密钥。<Link to="/start?step=ai">跟着引导配置 AI →</Link>
             </div>
           ) : null}
           {analyze ? (
@@ -324,26 +325,26 @@ export default function SettingsPage() {
             <div className="k">模式</div>
             <div>{data.steamdt.demo ? '演示模式（模拟数据，不访问外网）' : '正式模式'}</div>
             <div className="k">本机密钥</div>
-            <div>{data.steamdt.configured ? '已配置 STEAMDT_API_KEY' : <span className="muted">未配置 STEAMDT_API_KEY</span>}</div>
+            <div>{data.steamdt.configured ? '密钥已保存' : '未填写行情密钥'}　<Link to="/start?step=market">配置行情 →</Link></div>
             <div className="k">凭证状态</div>
-            <div>{data.steamdt.auth_disabled ? <span className="badge up">已被上游拒绝 · 外部调用停用</span> : '正常/未拒绝'}</div>
+            <div>{!data.steamdt.configured?'尚未连接':data.steamdt.auth_disabled ? <span className="badge up">未通过验证，行情暂停</span> : '未收到拒绝提示'}</div>
             <div className="k">合并预算</div>
             <div>MCP 与开放平台共用同一额度：批量报价 ≤1 次/分钟、每批 ≤100 个名称；名录 ≤1 次/日；其余按窗口保守限流</div>
             <div className="k">429 / 配额</div>
             <div>进入窗口等待，不立即重试、不切换计费/调用通道；保留上次有效快照，陈旧时停止强建议与重复提醒</div>
-            <div className="k">调度器</div>
-            <div className="muted" style={{ wordBreak: 'break-all' }}>{JSON.stringify({ pending: sch.pending_count ?? sch.pending ?? 0, coverage: sch.coverage ?? null }).slice(0, 300)}</div>
+            <div className="k">更新进度</div>
+            <div className="muted">等待更新的任务数 · {Number(sch.pending_count ?? sch.pending ?? 0)}</div>
           </div>
           <div className="row" style={{ marginTop: 10 }}>
             {data.steamdt.auth_disabled ? (
               <button className="btn sm" disabled={busy !== null} onClick={resumeSync}>确认已更新密钥，清除停用</button>
             ) : null}
-            <button className="btn sm" disabled={busy !== null} onClick={() => syncNow('all')}>立即刷新（入队）</button>
+            <button className="btn sm" disabled={busy !== null||!data.steamdt.configured} onClick={() => syncNow('all')}>立即刷新</button>
             <button className="btn sm" disabled={busy !== null} onClick={() => syncNow('catalog')}>刷新名录</button>
           </div>
           <div className="muted" style={{ marginTop: 8, fontSize: 12 }}>
             行情字段未返回币种时按人民币（假定）处理并标注 <code>currency_assumed</code>；手续费未知时快速变现按税前展示；无成交量字段，信号不把价格变动表述为“放量”。
-            真实联调请本人在本机有密钥时执行：<code>..\.venv\Scripts\python.exe -m cs2radar.adapters.steamdt_verify</code>（输出脱敏，无密钥不联网）。
+            <Link to="/start?step=market">检查连接与同步状态 →</Link>
           </div>
           <div className="muted" style={{ marginTop: 6, fontSize: 12 }}>
             通过 <a href="/import">导入库存</a> 读取 Steam 公开仓库。确认变更后，SteamDT 自动刷新行情。

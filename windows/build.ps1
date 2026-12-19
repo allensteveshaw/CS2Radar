@@ -4,6 +4,8 @@ $python = '.\.venv\Scripts\python.exe'
 if (-not (Test-Path -LiteralPath $python)) { throw 'Run scripts\install.bat first.' }
 & $python -m pip install --disable-pip-version-check 'pyinstaller==6.22.3' 'pywin32==312'
 if ($LASTEXITCODE -ne 0) { throw 'Missing packaging tools' }
+& $python windows/catalog.py
+if ($LASTEXITCODE -ne 0) { throw 'Catalog build failed' }
 npm.cmd --prefix web run build
 if ($LASTEXITCODE -ne 0) { throw 'Build failed' }
 # Include only the production bundle and schema. Never collect the project root.
@@ -15,6 +17,8 @@ if ($LASTEXITCODE -ne 0) { throw 'Build failed' }
   --add-data "$PWD/windows/radar.ico;." `
   --add-data "$PWD/backend/cs2radar/migrations/0001_init.sql;cs2radar/migrations" `
   --add-data "$PWD/LICENSE;." `
+  --add-data "$PWD/windows/build/public-items.json;." `
+  --add-data "$PWD/windows/CSGO-API-LICENSE.txt;." `
   --hidden-import uvicorn.loops.asyncio --hidden-import uvicorn.protocols.http.h11_impl `
   --hidden-import uvicorn.lifespan.on --exclude-module pytest --exclude-module pytest_asyncio `
   windows/launcher.py

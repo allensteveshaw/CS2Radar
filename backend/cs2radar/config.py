@@ -16,7 +16,7 @@ TEMPLATES_DIR = PROJECT_DIR / "templates"
 DEFAULT_HOST = "127.0.0.1"
 DEFAULT_PORT = 8765
 APP_NAME = "CS2Radar"
-VERSION = "1.1.0"
+VERSION = "1.2.0"
 AI_MODEL_DEFAULT = "deepseek-v4.1-flash-1214"
 AI_BASE_URL_DEFAULT = "https://dashscope.aliyuncs.com/compatible-mode/v1"
 
