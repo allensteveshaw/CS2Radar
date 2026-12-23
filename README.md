@@ -10,11 +10,9 @@
 
 **[下载 Windows 64 位版](https://github.com/allensteveshaw/CS2Radar/releases/latest/download/CS2Radar-Windows-x64.exe)** · [版本说明与 SHA-256 校验](https://github.com/allensteveshaw/CS2Radar/releases/latest)
 
-<p align="center">
-  <a href="https://cdn.jsdelivr.net/gh/allensteveshaw/CS2Radar@0709e285f37b29ab97a73355362881223aa1606c/CS2Radar.mp4"><img src="https://raw.githubusercontent.com/allensteveshaw/CS2Radar/0709e285f37b29ab97a73355362881223aa1606c/CS2Radar-cover.png" width="720" alt="CS2Radar 与桌面大盘宣传片"></a>
-  <br>
-  <strong><a href="https://cdn.jsdelivr.net/gh/allensteveshaw/CS2Radar@0709e285f37b29ab97a73355362881223aa1606c/CS2Radar.mp4">▶ 观看 32 秒宣传片</a></strong> · <a href="https://raw.githubusercontent.com/allensteveshaw/CS2Radar/0709e285f37b29ab97a73355362881223aa1606c/CS2Radar.mp4">下载 MP4</a>
-</p>
+**32 秒产品演示** · [下载原版 MP4](https://raw.githubusercontent.com/allensteveshaw/CS2Radar/0709e285f37b29ab97a73355362881223aa1606c/CS2Radar.mp4)
+
+https://github.com/user-attachments/assets/5914ae77-5100-4bc7-bc65-ea0d5024c470
 
 看看如何在桌面上跟踪大盘、在仓库中查价，以及用 DeepSeek 辅助分析饰品走势。
 
