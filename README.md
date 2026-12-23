@@ -10,6 +10,14 @@
 
 **[下载 Windows 64 位版](https://github.com/allensteveshaw/CS2Radar/releases/latest/download/CS2Radar-Windows-x64.exe)** · [版本说明与 SHA-256 校验](https://github.com/allensteveshaw/CS2Radar/releases/latest)
 
+<p align="center">
+  <a href="https://cdn.jsdelivr.net/gh/allensteveshaw/CS2Radar@0709e285f37b29ab97a73355362881223aa1606c/CS2Radar.mp4"><img src="https://raw.githubusercontent.com/allensteveshaw/CS2Radar/0709e285f37b29ab97a73355362881223aa1606c/CS2Radar-cover.png" width="720" alt="CS2Radar 与桌面大盘宣传片"></a>
+  <br>
+  <strong><a href="https://cdn.jsdelivr.net/gh/allensteveshaw/CS2Radar@0709e285f37b29ab97a73355362881223aa1606c/CS2Radar.mp4">▶ 观看 32 秒宣传片</a></strong> · <a href="https://raw.githubusercontent.com/allensteveshaw/CS2Radar/0709e285f37b29ab97a73355362881223aa1606c/CS2Radar.mp4">下载 MP4</a>
+</p>
+
+看看如何在桌面上跟踪大盘、在仓库中查价，以及用 DeepSeek 辅助分析饰品走势。
+
 ![正式版库存图鉴，显示部分饰品的多平台价格和交易状态](docs/images/holdings.png)
 
 > 库存与大盘截图来自正式运行环境，仅展示部分饰品和截取时的市场行情。价格会随时间变化。界面为简体中文，金额以人民币显示。

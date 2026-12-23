@@ -10,6 +10,14 @@
 
 **[Download for Windows x64](https://github.com/allensteveshaw/CS2Radar/releases/latest/download/CS2Radar-Windows-x64.exe)** · [Release notes and SHA-256](https://github.com/allensteveshaw/CS2Radar/releases/latest)
 
+<p align="center">
+  <a href="https://cdn.jsdelivr.net/gh/allensteveshaw/CS2Radar@0709e285f37b29ab97a73355362881223aa1606c/CS2Radar.mp4"><img src="https://raw.githubusercontent.com/allensteveshaw/CS2Radar/0709e285f37b29ab97a73355362881223aa1606c/CS2Radar-cover.png" width="720" alt="CS2Radar and Widget video overview"></a>
+  <br>
+  <strong><a href="https://cdn.jsdelivr.net/gh/allensteveshaw/CS2Radar@0709e285f37b29ab97a73355362881223aa1606c/CS2Radar.mp4">▶ Watch the 32-second overview</a></strong> · <a href="https://raw.githubusercontent.com/allensteveshaw/CS2Radar/0709e285f37b29ab97a73355362881223aa1606c/CS2Radar.mp4">Download MP4</a>
+</p>
+
+See the Windows widget, inventory gallery and optional DeepSeek analysis. The video is in Simplified Chinese.
+
 ![Live inventory gallery with selected items, quotes and trade status](docs/images/holdings.png)
 
 > The inventory and market screenshots show selected items and actual market quotes at capture time. Prices change. The interface is in Simplified Chinese and prices are in CNY.
