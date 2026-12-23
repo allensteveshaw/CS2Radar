@@ -25,6 +25,16 @@
 
 ![Production market dashboard with a 90-day candlestick chart](docs/images/market.png)
 
+## Desktop market widget
+
+Click **桌面大盘** in the Windows launcher to show the market index and its recent trend. The widget is bundled and starts only when requested. Double-click for compact mode. Right-click for alerts, opacity and optional login startup.
+
+![Desktop market chart](widget/images/preview.png) ![Compact strip](widget/images/compact.png)
+
+The widget uses the dashboard's local feed when fresh and skips simulated quotes. It stays open after the dashboard exits. For independent updates, right-click **连接 SteamDT…** and configure your own key in the widget. Quit from the system tray.
+
+[Download only the widget](https://github.com/allensteveshaw/CS2Radar-Widget/releases/latest/download/CS2Radar-Widget-x64.exe) · [Standalone project](https://github.com/allensteveshaw/CS2Radar-Widget) · [Widget source and build instructions](widget/README.en.md)
+
 ## Windows one-click app
 
 Download the standalone EXE above and double-click it. The dashboard opens in your default browser. No Git, Python or Node.js installation is required. Keep the launcher open and choose **停止并退出** to stop. The initial inventory is empty. Use **演示模式** to try the demo.

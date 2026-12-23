@@ -28,6 +28,18 @@ function Stop-RadarTest($app) {
     if (-not $app.process.WaitForExit(20000)) {throw 'Shutdown timeout'}
 }
 $env:LOCALAPPDATA = $test
+$env:TEMP = $test
+$env:TMP = $test
+function Test-BundledWidget($base, $expected) {
+    $widget = @(Get-ChildItem -LiteralPath $test -Filter CS2Radar-Widget-x64.exe -File -Recurse)
+    if ($widget.Count -ne 1) {throw 'Embedded widget missing or ambiguous'}
+    $original = Join-Path $PSScriptRoot '..\widget\out\CS2Radar-Widget-x64.exe'
+    if ((Get-FileHash -LiteralPath $widget[0].FullName).Hash -ne (Get-FileHash -LiteralPath $original).Hash) {throw 'Widget mismatch'}
+    $port = ([Uri]$base).Port
+    $p = Start-Process -FilePath $widget[0].FullName -ArgumentList "--check-api=$port" -WindowStyle Hidden -PassThru
+    if (-not $p.WaitForExit(20000) -or $p.ExitCode -ne $expected) {throw "Widget API check failed: $($p.ExitCode)"}
+    Write-Output "PASS bundled widget, port $port, check exit $expected"
+}
 $env:STEAMDT_API_KEY = ''
 $env:DASHSCOPE_API_KEY = ''
 $env:DEEPSEEK_API_KEY = ''
@@ -35,6 +47,7 @@ $env:PATH = "$env:SystemRoot\system32;$env:SystemRoot"
 $run = Start-RadarTest
 $base = $run.base
 try {
+    Test-BundledWidget $base 0
     $b = Invoke-RestMethod "$base/api/bootstrap"
     if ($b.demo -or $b.steamdt.configured -or $b.ai.configured -or -not $b.first_run) {throw 'Not a fresh install'}
     if (-not $b.guide.desktop -or $b.guide.dismissed -or $b.guide.catalog -lt 10000) {throw 'Setup state unavailable'}
@@ -49,6 +62,7 @@ try {
     $copy = Start-Process -FilePath $exe -ArgumentList '--no-browser' -WorkingDirectory $test -PassThru -WindowStyle Hidden
     if (-not $copy.WaitForExit(15000)) {throw 'Duplicate process still running'}
     $demo = Invoke-RestMethod "$base/api/demo/start" -Method Post -ContentType application/json -Body '{}'
+    Test-BundledWidget $base 8
     if (-not $demo.demo -or (Invoke-RestMethod "$base/api/holdings").total -lt 1) {throw 'No demo inventory'}
     if ((Invoke-RestMethod "$base/api/market?range=all").daily.Count -lt 20) {throw 'Missing chart'}
     $null = Invoke-RestMethod "$base/api/backup" -Method Post -ContentType application/json -Body '{}'

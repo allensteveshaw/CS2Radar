@@ -1,0 +1,17 @@
+#pragma code_page(65001)
+#include <windows.h>
+1 ICON "radar.ico"
+101 DIALOGEX 0, 0, 300, 126
+STYLE DS_SETFONT | DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU
+CAPTION "CS2Radar Widget · 连接行情"
+FONT 9, "Microsoft YaHei UI"
+BEGIN
+ LTEXT "从 SteamDT 的个人中心 → API 管理复制 API Key。", -1, 10, 10, 280, 14
+ LTEXT "不需要 Steam 密码。密钥由当前 Windows 用户加密保存。", -1, 10, 27, 280, 14
+ EDITTEXT 102, 10, 45, 280, 17, ES_PASSWORD | ES_AUTOHSCROLL
+ PUSHBUTTON "官方说明", 103, 10, 70, 55, 17
+ PUSHBUTTON "移除已存密钥", 104, 70, 70, 75, 17
+ DEFPUSHBUTTON "保存", IDOK, 173, 70, 55, 17
+ PUSHBUTTON "取消", IDCANCEL, 235, 70, 55, 17
+ LTEXT "使用本地 CS2Radar 行情时可跳过。此处只管理小组件密钥。", -1, 10, 99, 280, 21
+END

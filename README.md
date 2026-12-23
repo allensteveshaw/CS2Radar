@@ -25,6 +25,16 @@
 
 ![正式版市场大盘，显示九十日 K 线和区间涨跌](docs/images/market.png)
 
+## 桌面大盘 · Windows 小组件
+
+在桌面控制台点击 **「桌面大盘」**，无需另装组件。完整模式显示指数和趋势，双击收起成一行，右键设置透明度、涨跌提醒或登录时启动。不会自动启动。
+
+![桌面大盘完整模式](widget/images/preview.png)　![极简模式](widget/images/compact.png)
+
+组件优先读取主程序的非演示行情。关闭控制台后组件会继续运行，若要独立更新，请在组件右键菜单选择「连接 SteamDT…」保存自己的行情密钥。退出组件请使用托盘菜单。
+
+[仅下载小组件](https://github.com/allensteveshaw/CS2Radar-Widget/releases/latest/download/CS2Radar-Widget-x64.exe) · [独立开源项目](https://github.com/allensteveshaw/CS2Radar-Widget) · [组件源码与构建步骤](widget/README.md)
+
 ## Windows 一键运行
 
 下载后双击 EXE，浏览器会自动打开。无需安装 Python、Node.js 或 Git。升级时先退出旧版，直接使用新 EXE，已有库存不会被覆盖。

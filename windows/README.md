@@ -13,6 +13,14 @@
 
 每一步都能跳过。以后点右上角「新手引导」继续，桌面控制台也有同名按钮。程序已内置来自 [ByMykel/CSGO-API](https://github.com/ByMykel/CSGO-API) 的公共中英文目录和图片链接，首次显示图片仍需要连接 Steam CDN。[目录许可](CSGO-API-LICENSE.txt)
 
+### 桌面大盘
+
+控制台点击「桌面大盘」即可显示组件。双击切换极简或完整模式，右键可设置提醒、鼠标穿透或退出。误开穿透时可从托盘菜单取消。组件和主程序可以分别退出。
+
+组件优先读取本地非演示行情，控制台只传入回环服务端口。关闭控制台后，组件需要单独配置 SteamDT 密钥或已有的 `STEAMDT_API_KEY` 才能继续直连。组件文件、独立凭据和缓存放在 `%LOCALAPPDATA%\CS2RadarWidget`，与仓库数据库分开。[组件说明](../widget/README.md)
+
+从源码打包时需要 Visual Studio 2022 的 C++ x64 工具和 Windows SDK。运行 `windows\build.ps1` 将测试、编译并内嵌组件。运行 `windows\smoke.ps1` 可在临时目录检查全新安装、组件二进制一致性、真实模式接口结构和演示隔离。
+
 ### 常见问题
 
 - **找不到密钥窗口。** 在任务栏切回 CS2Radar 桌面控制台。行情和 AI 分开填写，无需 Steam 密码、Cookie、交易链接。密钥由当前 Windows 用户的 DPAPI 加密保存，修改后自动生效。

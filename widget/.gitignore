@@ -1,0 +1,15 @@
+/out/
+*.log
+*.exe
+*.pdb
+*.obj
+*.dat
+*.ini
+*.tsv
+*.dpapi
+.env*
+.vs/
+.vscode/
+*.key
+*.tmp
+*.bmp

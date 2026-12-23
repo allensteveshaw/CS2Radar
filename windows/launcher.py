@@ -12,6 +12,7 @@ from pathlib import Path
 from tkinter import messagebox, ttk
 
 import desktop_keys
+import widget_launch
 
 HOME = Path(os.environ["LOCALAPPDATA"]) / "CS2RadarDesktop"
 STORE = HOME / "credentials.dpapi"
@@ -144,6 +145,14 @@ def run():
     dashboard.configure(state="disabled")
     guide = button("新手引导", lambda: os.startfile(state["url"] + "start"))
     guide.configure(state="disabled")
+    def open_widget():
+        try:
+            widget_launch.launch(state["port"])
+            note.configure(text="桌面大盘已打开。右键面板可设置提醒或退出，双击切换极简模式。")
+        except OSError:
+            note.configure(text="大盘未启动。请先退出旧组件，再重试。源码版请先运行 widget\\build.cmd。")
+    widget = button("桌面大盘", open_widget)
+    widget.configure(state="disabled")
     button("数据目录", lambda: os.startfile(str(HOME)))
     def apply(new):
         app = state["app"]
@@ -167,6 +176,7 @@ def run():
         stopped.set()
         status.configure(text="正在保存并停止服务…")
         dashboard.configure(state="disabled")
+        widget.configure(state="disabled")
         if "server" in state:
             state["server"].should_exit = True
     root.protocol("WM_DELETE_WINDOW", stop)
@@ -187,6 +197,7 @@ def run():
                 except OSError:
                     sock.bind(("127.0.0.1", 0))
                 settings.port = sock.getsockname()[1]
+                state["port"] = settings.port
                 state["url"] = f"http://127.0.0.1:{settings.port}/"
                 application = state["app"] = create_app(settings)
                 application.state.request_dialog = lambda target: events.put(("edit", target))
@@ -221,6 +232,7 @@ def run():
             state["ready"] = True
             dashboard.configure(state="normal")
             guide.configure(state="normal")
+            widget.configure(state="normal")
             status.configure(text="●  服务运行中    " + state["url"])
             if "--no-browser" not in sys.argv:
                 try:
